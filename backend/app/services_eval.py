@@ -1,7 +1,8 @@
+from datetime import date
+from typing import Dict, List, Optional
+
 from sqlalchemy.orm import Session
 from sqlalchemy import text
-from datetime import date
-from typing import Dict, List
 
 from .schemas_eval import (
     EvaluationCard, EvaluationDetail, QuestionOut, OptionOut,
@@ -68,7 +69,7 @@ def list_pending(db: Session, user_id: int) -> List[EvaluationCard]:
     return [EvaluationCard(**r) for r in rows]
 
 # ------- GET DETAIL (preguntas y opciones) -------
-def get_evaluation(db: Session, user_id: int, cuestionario_id: int) -> EvaluationDetail | None:
+def get_evaluation(db: Session, user_id: int, cuestionario_id: int) -> Optional[EvaluationDetail]:
     head = db.execute(text("""
       SELECT cuestionario_id, tipo, descripcion, fecha_inicio, fecha_fin, activo
       FROM cuestionario

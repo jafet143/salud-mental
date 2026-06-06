@@ -22,12 +22,6 @@ class QuestionOut(BaseModel):
     orden: int
     opciones: List[OptionOut] = []
 
-class EvaluationDetail(BaseModel):
-    cuestionario_id: int
-    tipo: str
-    descripcion: Optional[str]
-    preguntas: List[QuestionOut] = []
-
 class AnswerItem(BaseModel):
     pregunta_id: int
     valor: int  # 0..3 (la BD tiene CHECK 0–3)
@@ -43,14 +37,12 @@ class SubmitAnswersOut(BaseModel):
     riesgo_color: Optional[str]
     completado: bool
 
-# … imports …
-
 class EvaluationDetail(BaseModel):
     cuestionario_id: int
     tipo: str
-    descripcion: str | None = None
-    fecha_inicio: str | None = None
-    fecha_fin: str | None = None
+    descripcion: Optional[str] = None
+    fecha_inicio: Optional[str] = None
+    fecha_fin: Optional[str] = None
     disponible: bool
     completado: bool
-    preguntas: list[QuestionOut]
+    preguntas: List[QuestionOut]

@@ -1,4 +1,23 @@
 services:
+  app-postgres:
+    image: postgres:16
+    container_name: mente-laboral-postgres
+    environment:
+      POSTGRES_DB: MenteLaboral
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:-change-me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - app_pgdata:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d MenteLaboral || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
   postgres:
     image: postgres:16
     container_name: keycloak-postgres
@@ -39,4 +58,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  app_pgdata:
   kc_pgdata:

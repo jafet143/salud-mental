@@ -1,9 +1,11 @@
 # app/routes_results.py
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
+
 from datetime import date
 from io import StringIO, BytesIO
 import csv
+from typing import Optional
 from openpyxl import Workbook
 
 from .database import get_db
@@ -16,9 +18,9 @@ router = APIRouter(prefix="/results", tags=["results"])
 # ---------- PERSONALES (Empleado) ----------
 @router.get("/user", response_model=UserResultsOut)
 def results_for_me(
-    tipo: str | None = Query(default=None, description="PHQ-9|GAD-7|PSS|BURNOUT"),
-    desde: date | None = None,
-    hasta: date | None = None,
+    tipo: Optional[str] = Query(default=None, description="PHQ-9|GAD-7|PSS|BURNOUT"),
+    desde: Optional[date] = None,
+    hasta: Optional[date] = None,
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user_id),
 ):
@@ -27,10 +29,10 @@ def results_for_me(
 # ---------- OVERVIEW (RRHH) ----------
 @router.get("/overview", response_model=OverviewOut, dependencies=[Depends(require_roles("RRHH"))])
 def overview(
-    tipo: str | None = Query(default=None),
-    departamento_id: int | None = Query(default=None),
-    desde: date | None = None,
-    hasta: date | None = None,
+    tipo: Optional[str] = Query(default=None),
+    departamento_id: Optional[int] = Query(default=None),
+    desde: Optional[date] = None,
+    hasta: Optional[date] = None,
     db: Session = Depends(get_db),
 ):
     # get_overview YA retorna 'desde' y 'hasta' como strings (ver services_results)
@@ -39,10 +41,10 @@ def overview(
 # ---------- EXPORT CSV ----------
 @router.get("/overview/export.csv", dependencies=[Depends(require_roles("RRHH", "Admin"))])
 def export_csv(
-    tipo: str | None = None,
-    departamento_id: int | None = None,
-    desde: date | None = None,
-    hasta: date | None = None,
+    tipo: Optional[str] = None,
+    departamento_id: Optional[int] = None,
+    desde: Optional[date] = None,
+    hasta: Optional[date] = None,
     db: Session = Depends(get_db),
 ):
     rows = export_overview_rows(db, tipo, departamento_id, desde, hasta)
@@ -58,10 +60,10 @@ def export_csv(
 # ---------- EXPORT XLSX ----------
 @router.get("/overview/export.xlsx", dependencies=[Depends(require_roles("RRHH", "Admin"))])
 def export_xlsx(
-    tipo: str | None = None,
-    departamento_id: int | None = None,
-    desde: date | None = None,
-    hasta: date | None = None,
+    tipo: Optional[str] = None,
+    departamento_id: Optional[int] = None,
+    desde: Optional[date] = None,
+    hasta: Optional[date] = None,
     db: Session = Depends(get_db),
 ):
     rows = export_overview_rows(db, tipo, departamento_id, desde, hasta)
